@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기말 문제풀이 2026-2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: single centered column; a fixed header rail holds progress and controls. */
+:root{
+  --ink:#16202b;        /* primary text */
+  --ink-soft:#5b6b7c;   /* secondary text */
+  --paper:#f4f1ea;      /* page background */
+  --card:#fffdf8;       /* surfaces */
+  --rule:#ddd6c8;       /* borders */
+  --accent:#0f6b63;     /* clinical teal */
+  --accent-soft:#dcebe8;
+  --good:#1d7a4c;
+  --good-soft:#dcefe2;
+  --bad:#a8322b;
+  --bad-soft:#f6e3e0;
+  --flag:#8a5a12;       /* 기출 marker */
+  --flag-soft:#f6ecd6;
+  --font-display:"Gowun Batang",ui-serif,Georgia,serif;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#e8eef2; --ink-soft:#9aabb8; --paper:#101820; --card:#18222c; --rule:#2b3945;
+    --accent:#5ecfc0; --accent-soft:#17312f;
+    --good:#6ed49a; --good-soft:#14301f;
+    --bad:#f08a80; --bad-soft:#331a18;
+    --flag:#e0b35f; --flag-soft:#2d2415;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e8eef2; --ink-soft:#9aabb8; --paper:#101820; --card:#18222c; --rule:#2b3945;
+  --accent:#5ecfc0; --accent-soft:#17312f;
+  --good:#6ed49a; --good-soft:#14301f;
+  --bad:#f08a80; --bad-soft:#331a18;
+  --flag:#e0b35f; --flag-soft:#2d2415;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--font-body); font-size:16px; line-height:1.65;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3{font-family:var(--font-display); font-weight:700; text-wrap:balance; margin:0}
+a{color:var(--accent)}
+button{font-family:inherit; font-size:inherit; cursor:pointer}
+.wrap{max-width:46rem; margin:0 auto; padding:0 20px 5rem}
+.muted{color:var(--ink-soft)}
+.tnum{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:20; background:var(--paper);
+  border-bottom:1px solid var(--rule);
+}
+.hrow{max-width:46rem; margin:0 auto; padding:.6rem 20px; display:flex; align-items:center; gap:.75rem}
+.brand{font-family:var(--font-display); font-weight:700; font-size:1rem; letter-spacing:-.01em}
+.hspace{flex:1}
+.hbtn{
+  background:transparent; border:1px solid var(--rule); color:var(--ink-soft);
+  border-radius:999px; padding:.2rem .7rem; font-size:.8rem; line-height:1.5;
+}
+.hbtn:hover{border-color:var(--accent); color:var(--accent)}
+.bar{height:3px; background:var(--rule)}
+.bar>i{display:block; height:100%; background:var(--accent); width:0; transition:width .25s ease}
+
+/* ---------- gate ---------- */
+.gate{max-width:24rem; margin:18vh auto; padding:0 20px; text-align:center}
+.gate h1{font-size:1.5rem; margin-bottom:.4rem}
+.gate p{color:var(--ink-soft); font-size:.9rem; margin:0 0 1.5rem}
+.gate form{display:flex; gap:.5rem; align-items:stretch}
+.gate input{
+  flex:1; padding:.6rem .8rem; border:1px solid var(--rule); border-radius:8px;
+  background:var(--card); color:var(--ink); font-family:inherit; font-size:1rem;
+}
+.gate .go{
+  padding:.6rem 1.1rem; border:0; border-radius:8px; background:var(--accent);
+  color:var(--paper); font-weight:600; white-space:nowrap; flex:none;
+}
+.gate .err{color:var(--bad); font-size:.85rem; min-height:1.4rem; margin-top:.8rem}
+
+/* ---------- home ---------- */
+.lede{margin:2rem 0 2.5rem}
+.lede h1{font-size:1.9rem; letter-spacing:-.02em}
+.lede p{margin:.5rem 0 0; color:var(--ink-soft)}
+.subjects{display:flex; flex-direction:column; gap:1rem}
+.subj{
+  background:var(--card); border:1px solid var(--rule); border-radius:12px;
+  padding:1.1rem 1.2rem; display:flex; flex-direction:column; gap:.7rem;
+}
+.subj-top{display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap}
+.subj h2{font-size:1.2rem}
+.date{
+  font-size:.78rem; color:var(--flag); background:var(--flag-soft);
+  border-radius:999px; padding:.1rem .6rem; white-space:nowrap;
+}
+.subj .note{font-size:.85rem; color:var(--ink-soft); margin:0}
+.meter{display:flex; align-items:center; gap:.6rem; font-size:.8rem; color:var(--ink-soft)}
+.meter .track{flex:1; height:6px; border-radius:3px; background:var(--rule); overflow:hidden}
+.meter .track>i{display:block; height:100%; background:var(--good)}
+.topics{display:flex; flex-direction:column; gap:1px; background:var(--rule); border-radius:8px; overflow:hidden}
+.topic{
+  display:flex; align-items:center; gap:.7rem; width:100%; text-align:left;
+  background:var(--card); border:0; color:var(--ink); padding:.6rem .8rem;
+}
+.topic:hover{background:var(--accent-soft)}
+.topic .nm{flex:1; min-width:0; font-size:.92rem}
+.topic .ct{font-size:.78rem; color:var(--ink-soft)}
+.topic .dot{width:7px; height:7px; border-radius:50%; background:var(--rule); flex:none}
+.topic .dot.part{background:var(--flag)}
+.topic .dot.done{background:var(--good)}
+.row{display:flex; gap:.5rem; flex-wrap:wrap}
+.btn{
+  border:1px solid var(--accent); background:var(--accent); color:var(--paper);
+  border-radius:8px; padding:.45rem .9rem; font-size:.88rem; font-weight:600;
+}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.gap-note{
+  background:var(--flag-soft); border:1px solid var(--rule); border-left:3px solid var(--flag);
+  border-radius:8px; padding:.8rem 1rem; font-size:.85rem; color:var(--ink-soft); margin-top:2rem;
+}
+.gap-note b{color:var(--ink)}
+
+/* ---------- filters ---------- */
+.filters{margin:1.5rem 0 0; background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:1rem 1.1rem}
+.filters h3{font-size:.95rem; margin-bottom:.6rem}
+.chips{display:flex; gap:.4rem; flex-wrap:wrap}
+.chip{
+  border:1px solid var(--rule); background:transparent; color:var(--ink-soft);
+  border-radius:999px; padding:.25rem .75rem; font-size:.82rem;
+}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600}
+
+/* ---------- quiz ---------- */
+.qmeta{display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:1.6rem 0 .8rem; font-size:.78rem; color:var(--ink-soft)}
+.tag{border:1px solid var(--rule); border-radius:999px; padding:.08rem .55rem}
+.tag.lv1{color:var(--good); border-color:var(--good)}
+.tag.lv2{color:var(--flag); border-color:var(--flag)}
+.tag.lv3{color:var(--bad); border-color:var(--bad)}
+.tag.ki{color:var(--flag); background:var(--flag-soft); border-color:var(--flag); font-weight:600}
+.qtext{font-size:1.12rem; line-height:1.6; margin:0 0 1.1rem}
+.qtext br{content:""; display:block; margin-top:.35rem}
+.hint{font-size:.82rem; color:var(--ink-soft); margin:-.7rem 0 1rem}
+.opts{display:flex; flex-direction:column; gap:.5rem}
+.opt{
+  display:flex; align-items:flex-start; gap:.7rem; text-align:left; width:100%;
+  background:var(--card); border:1px solid var(--rule); border-radius:10px;
+  padding:.7rem .85rem; color:var(--ink); line-height:1.5;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{
+  flex:none; width:1.5rem; height:1.5rem; border-radius:6px; background:var(--paper);
+  border:1px solid var(--rule); display:grid; place-items:center;
+  font-size:.8rem; font-weight:600; color:var(--ink-soft);
+}
+.opt[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.opt[aria-pressed="true"] .k{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+.opt.ok{border-color:var(--good); background:var(--good-soft)}
+.opt.ok .k{background:var(--good); color:var(--paper); border-color:var(--good)}
+.opt.no{border-color:var(--bad); background:var(--bad-soft)}
+.opt.no .k{background:var(--bad); color:var(--paper); border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.sa{display:flex; flex-direction:column; gap:.6rem}
+.sa textarea{
+  width:100%; min-height:4.5rem; resize:vertical; padding:.7rem .85rem;
+  border:1px solid var(--rule); border-radius:10px; background:var(--card);
+  color:var(--ink); font-family:inherit; font-size:1rem; line-height:1.5;
+}
+.verdict{
+  margin-top:1.1rem; border-radius:10px; padding:.85rem 1rem; font-size:.92rem;
+  border:1px solid var(--rule); border-left-width:3px; background:var(--card);
+}
+.verdict.ok{border-left-color:var(--good)}
+.verdict.no{border-left-color:var(--bad)}
+.verdict .vh{font-weight:600; margin-bottom:.25rem}
+.verdict.ok .vh{color:var(--good)}
+.verdict.no .vh{color:var(--bad)}
+.verdict .ans{color:var(--ink)}
+.verdict .exp{color:var(--ink-soft); margin-top:.4rem; font-size:.88rem}
+.selfmark{display:flex; gap:.5rem; margin-top:.7rem}
+.nav{display:flex; align-items:center; gap:.6rem; margin-top:1.6rem; padding-top:1.2rem; border-top:1px solid var(--rule)}
+.nav .sp{flex:1}
+.keys{margin-top:1.2rem; font-size:.75rem; color:var(--ink-soft)}
+
+/* ---------- results ---------- */
+.score{text-align:center; margin:3rem 0 2rem}
+.score .big{font-family:var(--font-display); font-size:3.4rem; line-height:1; letter-spacing:-.03em}
+.score .of{color:var(--ink-soft); font-size:.9rem; margin-top:.4rem}
+.rlist{display:flex; flex-direction:column; gap:.6rem}
+.ritem{background:var(--card); border:1px solid var(--rule); border-left:3px solid var(--bad); border-radius:10px; padding:.8rem 1rem}
+.ritem.ok{border-left-color:var(--good)}
+.ritem .rq{font-size:.92rem}
+.ritem .ra{font-size:.85rem; color:var(--ink-soft); margin-top:.35rem}
+@media (max-width:420px){
+  .wrap{padding:0 14px 4rem}
+  .lede h1{font-size:1.55rem}
+  .qtext{font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+const $app = document.getElementById("app");
+const LS = "gimal2026:v1";
+const LABELS = ["①","②","③","④","⑤","⑥"];
+const LABELS_M = ["가","나","다","라","마","바"];   /* 가~마 모두 고르기, as on the CBT paper */
+const lab = (q,k) => (q.type === "multi" ? LABELS_M : LABELS)[k];
+const LVNAME = {1:"기본",2:"응용",3:"심화"};
+
+/* ---------- saved state ---------- */
+let store = {seen:{}, wrong:{}, theme:null};
+try{ const raw = localStorage.getItem(LS); if(raw) store = Object.assign(store, JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(store)); }catch(e){} }
+if(store.theme) document.documentElement.setAttribute("data-theme", store.theme);
+
+let BANK = null;
+let view = {name:"home"};
+let filters = {lv:{1:true,2:true,3:true}, kionly:false, wrongonly:false};
+let run = null;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* question text keeps intentional <br> from the bank, nothing else */
+const qhtml = s => esc(s).replace(/&lt;br&gt;/g, "<br>");
+const qid = (si,ti,i) => si+"."+ti+"."+i;
+const norm = s => String(s).toLowerCase().replace(/\s+/g,"").replace(/[.,·,、()[\]{}'"`\-–—/]/g,"");
+
+/* ---------- decrypt ---------- */
+async function unlock(pw){
+  let p = window.__BANK__;
+  if(!p){
+    const res = await fetch("bank.json", {cache:"no-store"});
+    if(!res.ok) throw new Error("문제 파일을 불러올 수 없습니다.");
+    p = await res.json();
+  }
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:b64(p.salt), iterations:p.iter, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(p.nonce)}, key, b64(p.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ---------- pools ---------- */
+function pool(si, tiList){
+  const s = BANK.subjects[si], out = [];
+  tiList.forEach(ti => {
+    s.topics[ti].qs.forEach((q,i) => {
+      if(!filters.lv[q.lv]) return;
+      if(filters.kionly && !q.g) return;
+      const id = qid(si,ti,i);
+      if(filters.wrongonly && !store.wrong[id]) return;
+      out.push({q, id, topic:s.topics[ti].name});
+    });
+  });
+  return out;
+}
+function countTopic(si,ti){
+  const qs = BANK.subjects[si].topics[ti].qs;
+  let seen = 0;
+  qs.forEach((q,i) => { if(store.seen[qid(si,ti,i)]) seen++; });
+  return {total:qs.length, seen};
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- render: gate ---------- */
+function renderGate(msg){
+  $app.innerHTML = `
+    <div class="gate">
+      <h1>기말 문제풀이</h1>
+      <p>2026-2 · 의학유전학 · 사회적뇌 · 생화학 · 생화학 실습</p>
+      <form id="f">
+        <input id="pw" type="password" autocomplete="current-password" placeholder="암호" autofocus>
+        <button class="go" type="submit">열기</button>
+      </form>
+      <div class="err" id="err">${msg ? esc(msg) : ""}</div>
+    </div>`;
+  document.getElementById("f").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pw = document.getElementById("pw").value;
+    const err = document.getElementById("err");
+    err.textContent = "여는 중…";
+    try{
+      BANK = await unlock(pw);
+      try{ localStorage.setItem(LS+":pw", pw); }catch(e){}
+      view = {name:"home"}; render();
+    }catch(e){
+      err.textContent = e.message && e.message.indexOf("불러올") >= 0 ? e.message : "암호가 맞지 않습니다.";
+      document.getElementById("pw").select();
+    }
+  });
+}
+
+/* ---------- render: shell ---------- */
+function header(progress){
+  const t = document.documentElement.getAttribute("data-theme");
+  const dark = t === "dark" || (!t && window.matchMedia("(prefers-color-scheme:dark)").matches);
+  return `<header>
+    <div class="hrow">
+      <span class="brand">기말 문제풀이</span>
+      <span class="hspace"></span>
+      ${view.name !== "home" ? '<button class="hbtn" data-go="home">과목 목록</button>' : ""}
+      <button class="hbtn" id="theme">${dark ? "밝게" : "어둡게"}</button>
+    </div>
+    <div class="bar"><i style="width:${progress||0}%"></i></div>
+  </header>`;
+}
+function bindShell(){
+  const th = document.getElementById("theme");
+  if(th) th.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const dark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme:dark)").matches);
+    store.theme = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", store.theme);
+    save(); render();
+  });
+  $app.querySelectorAll("[data-go=home]").forEach(b => b.addEventListener("click", () => { view={name:"home"}; run=null; render(); }));
+}
+
+/* ---------- render: home ---------- */
+function renderHome(){
+  let totalQ = 0, totalSeen = 0, wrongN = Object.keys(store.wrong).length;
+  const cards = BANK.subjects.map((s,si) => {
+    let st = 0, se = 0;
+    const rows = s.topics.map((t,ti) => {
+      const c = countTopic(si,ti); st += c.total; se += c.seen;
+      const cls = c.seen === 0 ? "" : (c.seen >= c.total ? "done" : "part");
+      return `<button class="topic" data-si="${si}" data-ti="${ti}">
+        <span class="dot ${cls}"></span>
+        <span class="nm">${esc(t.name)}</span>
+        <span class="ct tnum">${c.seen}/${c.total}</span>
+      </button>`;
+    }).join("");
+    totalQ += st; totalSeen += se;
+    return `<section class="subj">
+      <div class="subj-top"><h2>${esc(s.name)}</h2><span class="date">${esc(s.date)}</span></div>
+      <p class="note">${esc(s.note)}</p>
+      <div class="meter"><span class="tnum">${se}/${st}</span><span class="track"><i style="width:${st?se/st*100:0}%"></i></span></div>
+      <div class="topics">${rows}</div>
+      <div class="row">
+        <button class="btn" data-all="${si}">전 범위 풀기</button>
+        <button class="btn ghost" data-mix="${si}">20문항 랜덤</button>
+      </div>
+    </section>`;
+  }).join("");
+
+  const chip = (on,attr,label) => `<button class="chip" aria-pressed="${on}" ${attr}>${label}</button>`;
+  $app.innerHTML = header(totalQ ? totalSeen/totalQ*100 : 0) + `<div class="wrap">
+    <div class="lede">
+      <h1>시험 범위 전체를 문제로</h1>
+      <p>총 ${totalQ}문항. 기출 반복 문항에는 <b>기출</b> 표시가 붙습니다. 객관식·모두 고르기·주관식이 섞여 있습니다.</p>
+    </div>
+    <div class="filters">
+      <h3>풀 문제 고르기</h3>
+      <div class="chips">
+        ${chip(filters.lv[1],'data-lv="1"','기본')}
+        ${chip(filters.lv[2],'data-lv="2"','응용')}
+        ${chip(filters.lv[3],'data-lv="3"','심화')}
+        ${chip(filters.kionly,'data-ki="1"','기출 반복만')}
+        ${chip(filters.wrongonly,'data-wr="1"',`틀린 문제만 (${wrongN})`)}
+      </div>
+    </div>
+    <div class="subjects" style="margin-top:1.5rem">${cards}</div>
+    <div class="gap-note">
+      <b>아직 비어 있는 부분</b><br>
+      의학유전학 Neurogenetics(12/9)와 다인자 유전(ch8), 생화학 당단백질·ECM(12/11), 생화학 실습 최신기법 3(12/11)은 2026 강의자료가 없어 기출·교재 기준으로만 넣었습니다.
+      생화학 실습의 DNA·Plasmid·Transfection 단원은 넣지 못했습니다 — 2023 기말 26~40번 정답 키는 대비 문서를 보세요.
+    </div>
+  </div>`;
+  bindShell();
+  $app.querySelectorAll("[data-lv]").forEach(b => b.addEventListener("click", () => {
+    const lv = b.getAttribute("data-lv");
+    if(filters.lv[lv] && Object.values(filters.lv).filter(Boolean).length === 1) return;
+    filters.lv[lv] = !filters.lv[lv]; render();
+  }));
+  const kb = $app.querySelector("[data-ki]"); if(kb) kb.addEventListener("click", () => { filters.kionly = !filters.kionly; render(); });
+  const wb = $app.querySelector("[data-wr]"); if(wb) wb.addEventListener("click", () => { filters.wrongonly = !filters.wrongonly; render(); });
+  $app.querySelectorAll(".topic").forEach(b => b.addEventListener("click", () =>
+    start(+b.getAttribute("data-si"), [+b.getAttribute("data-ti")], false, 0)));
+  $app.querySelectorAll("[data-all]").forEach(b => b.addEventListener("click", () => {
+    const si = +b.getAttribute("data-all");
+    start(si, BANK.subjects[si].topics.map((_,i) => i), false, 0);
+  }));
+  $app.querySelectorAll("[data-mix]").forEach(b => b.addEventListener("click", () => {
+    const si = +b.getAttribute("data-mix");
+    start(si, BANK.subjects[si].topics.map((_,i) => i), true, 20);
+  }));
+}
+
+function start(si, tis, mix, limit){
+  let items = pool(si, tis);
+  if(!items.length){ alert("고른 조건에 맞는 문제가 없습니다. 위의 난이도·기출 설정을 확인하세요."); return; }
+  if(mix) items = shuffle(items);
+  if(limit && items.length > limit) items = items.slice(0, limit);
+  run = {si, items, i:0, picks:[], results:[], chosen:null, shown:false, text:""};
+  view = {name:"quiz"}; render();
+}
+
+/* ---------- render: quiz ---------- */
+function renderQuiz(){
+  const r = run, it = r.items[r.i], q = it.q;
+  const multi = q.type === "multi";
+  const short = q.type === "short";
+  const pct = r.i / r.items.length * 100;
+
+  let body;
+  if(short){
+    body = `<div class="sa">
+      <textarea id="sa" placeholder="답을 적고 Ctrl+Enter 또는 확인" ${r.shown?"disabled":""}>${esc(r.text)}</textarea>
+      ${r.shown?"":'<div class="row"><button class="btn" id="check">확인</button><button class="btn ghost" id="skip">모르겠음</button></div>'}
+    </div>`;
+  }else{
+    body = `<div class="opts">` + q.o.map((o,k) => {
+      let cls = "", pressed = "false";
+      const chosen = multi ? r.chosen && r.chosen.indexOf(k) >= 0 : r.chosen === k;
+      const correct = multi ? q.a.indexOf(k) >= 0 : q.a === k;
+      if(r.shown){
+        if(correct) cls = "ok";
+        else if(chosen) cls = "no";
+      }else if(chosen) pressed = "true";
+      return `<button class="opt ${cls}" data-k="${k}" aria-pressed="${pressed}" ${r.shown?"disabled":""}>
+        <span class="k">${lab(q,k)}</span><span>${esc(o)}</span></button>`;
+    }).join("") + `</div>`;
+    if(multi && !r.shown) body += `<div class="row" style="margin-top:.8rem"><button class="btn" id="check" ${r.chosen&&r.chosen.length?"":"disabled"}>확인</button></div>`;
+  }
+
+  let verdict = "";
+  if(r.shown){
+    const res = r.results[r.i];
+    const ansText = short
+      ? esc(q.a)
+      : (multi ? q.a.map(k => LABELS_M[k]).join(", ") + "  " + q.a.map(k => esc(q.o[k])).join(" / ")
+               : LABELS[q.a] + "  " + esc(q.o[q.a]));
+    verdict = `<div class="verdict ${res===false?"no":"ok"}">
+      <div class="vh">${res===false?"오답":(res===null?"채점 보류":"정답")}</div>
+      <div class="ans"><b>답</b> ${ansText}</div>
+      ${q.e?`<div class="exp">${qhtml(q.e)}</div>`:""}
+      ${short?`<div class="selfmark">
+          <button class="btn ghost" id="mk-ok">맞혔다</button>
+          <button class="btn ghost" id="mk-no">틀렸다</button>
+        </div>`:""}
+    </div>`;
+  }
+
+  const last = r.i === r.items.length - 1;
+  $app.innerHTML = header(pct) + `<div class="wrap">
+    <div class="qmeta">
+      <span class="tnum">${r.i+1} / ${r.items.length}</span>
+      <span class="tag lv${q.lv}">${LVNAME[q.lv]}</span>
+      ${q.g?`<span class="tag ki">기출 ${esc(q.g)}</span>`:""}
+      <span class="tag">${esc(it.topic)}</span>
+    </div>
+    <p class="qtext">${qhtml(q.q)}</p>
+    ${multi?'<p class="hint">해당하는 것을 모두 고르고 확인을 누르세요.</p>':""}
+    ${short?'<p class="hint">주관식 — 적어 본 뒤 확인하세요. 채점은 글자가 조금 달라도 넘어갑니다.</p>':""}
+    ${body}
+    ${verdict}
+    <div class="nav">
+      <button class="btn ghost" id="prev" ${r.i?"":"disabled"}>이전</button>
+      <span class="sp"></span>
+      ${r.shown?`<button class="btn" id="next">${last?"결과 보기":"다음"}</button>`:""}
+    </div>
+    <div class="keys">${short?"Ctrl+Enter 확인":"숫자 1–5 선택"} · Enter 다음 · ← → 이동</div>
+  </div>`;
+  bindShell();
+
+  $app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => pick(+b.getAttribute("data-k"))));
+  const ck = document.getElementById("check"); if(ck) ck.addEventListener("click", submit);
+  const sk = document.getElementById("skip"); if(sk) sk.addEventListener("click", () => { r.text=""; submit(); });
+  const sa = document.getElementById("sa");
+  if(sa){ sa.addEventListener("input", () => { r.text = sa.value; }); if(!r.shown) sa.focus(); }
+  const nx = document.getElementById("next"); if(nx) nx.addEventListener("click", next);
+  const pv = document.getElementById("prev"); if(pv) pv.addEventListener("click", prev);
+  const mo = document.getElementById("mk-ok"); if(mo) mo.addEventListener("click", () => mark(true));
+  const mn = document.getElementById("mk-no"); if(mn) mn.addEventListener("click", () => mark(false));
+}
+
+function pick(k){
+  const r = run, q = r.items[r.i].q;
+  if(r.shown) return;
+  if(q.type === "multi"){
+    r.chosen = r.chosen || [];
+    const at = r.chosen.indexOf(k);
+    if(at >= 0) r.chosen.splice(at,1); else r.chosen.push(k);
+    render();
+  }else{
+    r.chosen = k; submit();
+  }
+}
+function submit(){
+  const r = run, it = r.items[r.i], q = it.q;
+  let res;
+  if(q.type === "short"){
+    const given = norm(r.text);
+    if(!given) res = false;
+    else{
+      const keys = [q.a].concat(q.alt || []).map(norm);
+      res = keys.some(k => given === k || (k.length > 3 && (given.indexOf(k) >= 0 || k.indexOf(given) >= 0)));
+      if(!res) res = null;  /* let the reader judge a near miss */
+    }
+  }else if(q.type === "multi"){
+    const a = (r.chosen||[]).slice().sort().join(",");
+    res = a === q.a.slice().sort().join(",");
+  }else{
+    res = r.chosen === q.a;
+  }
+  r.results[r.i] = res;
+  r.picks[r.i] = q.type === "short" ? r.text : r.chosen;
+  r.shown = true;
+  store.seen[it.id] = 1;
+  if(res === false) store.wrong[it.id] = 1; else if(res === true) delete store.wrong[it.id];
+  save(); render();
+}
+function mark(ok){
+  const r = run, it = r.items[r.i];
+  r.results[r.i] = ok;
+  if(ok) delete store.wrong[it.id]; else store.wrong[it.id] = 1;
+  save(); render();
+}
+function next(){
+  const r = run;
+  if(r.i === r.items.length - 1){ view = {name:"done"}; render(); return; }
+  r.i++; load(); render();
+}
+function prev(){ const r = run; if(!r.i) return; r.i--; load(); render(); }
+function load(){
+  const r = run, q = r.items[r.i].q;
+  const had = r.results[r.i] !== undefined;
+  r.shown = had;
+  r.chosen = q.type === "short" ? null : (r.picks[r.i] !== undefined ? r.picks[r.i] : (q.type==="multi"?[]:null));
+  r.text = q.type === "short" ? (r.picks[r.i] || "") : "";
+}
+
+/* ---------- render: results ---------- */
+function renderDone(){
+  const r = run;
+  const graded = r.results.filter(v => v !== null && v !== undefined);
+  const ok = graded.filter(Boolean).length;
+  const pct = graded.length ? Math.round(ok/graded.length*100) : 0;
+  const items = r.items.map((it,i) => {
+    const res = r.results[i];
+    if(res === true) return "";
+    const q = it.q;
+    const ansText = q.type === "short" ? esc(q.a)
+      : (q.type === "multi" ? q.a.map(k => LABELS_M[k]).join(", ") : LABELS[q.a] + " " + esc(q.o[q.a]));
+    return `<div class="ritem">
+      <div class="rq">${qhtml(q.q)}</div>
+      <div class="ra"><b>답</b> ${ansText}${q.e?" · "+qhtml(q.e):""}</div>
+    </div>`;
+  }).join("");
+  const wrongIds = r.items.filter((it,i) => r.results[i] === false).map(it => it.id);
+  $app.innerHTML = header(100) + `<div class="wrap">
+    <div class="score">
+      <div class="big tnum">${pct}%</div>
+      <div class="of tnum">${ok} / ${graded.length} 정답${graded.length!==r.items.length?` · 채점 보류 ${r.items.length-graded.length}문항`:""}</div>
+    </div>
+    <div class="row" style="justify-content:center; margin-bottom:2rem">
+      ${wrongIds.length?'<button class="btn" id="again">틀린 문제 다시 풀기</button>':""}
+      <button class="btn ghost" data-go="home">과목 목록</button>
+    </div>
+    ${items?`<h2 style="font-size:1.1rem; margin-bottom:.8rem">다시 볼 문항</h2><div class="rlist">${items}</div>`:'<p class="muted" style="text-align:center">전부 맞혔습니다.</p>'}
+  </div>`;
+  bindShell();
+  const ag = document.getElementById("again");
+  if(ag) ag.addEventListener("click", () => {
+    const items = r.items.filter((it,i) => r.results[i] === false);
+    run = {si:r.si, items, i:0, picks:[], results:[], chosen:items[0].q.type==="multi"?[]:null, shown:false, text:""};
+    view = {name:"quiz"}; render();
+  });
+}
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown", ev => {
+  if(view.name !== "quiz" || !run) return;
+  const r = run, q = r.items[r.i].q;
+  const inText = ev.target && ev.target.tagName === "TEXTAREA";
+  if(inText && ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)){ ev.preventDefault(); submit(); return; }
+  if(inText && ev.key !== "Escape") return;
+  if(/^[1-6]$/.test(ev.key) && !r.shown && q.type !== "short"){ ev.preventDefault(); const k = +ev.key-1; if(k < q.o.length) pick(k); return; }
+  if(ev.key === "Enter"){
+    ev.preventDefault();
+    if(r.shown) next();
+    else if(q.type === "multi" && r.chosen && r.chosen.length) submit();
+    return;
+  }
+  if(ev.key === "ArrowRight" && r.shown){ ev.preventDefault(); next(); }
+  if(ev.key === "ArrowLeft" && r.i){ ev.preventDefault(); prev(); }
+});
+
+/* ---------- go ---------- */
+function render(){
+  if(!BANK){ renderGate(); return; }
+  if(view.name === "quiz") renderQuiz();
+  else if(view.name === "done") renderDone();
+  else renderHome();
+  window.scrollTo(0,0);
+}
+let saved = null;
+try{ saved = localStorage.getItem(LS+":pw"); }catch(e){}
+render();
+if(saved){
+  const e0 = document.getElementById("err"); if(e0) e0.textContent = "여는 중…";
+  unlock(saved).then(b => { BANK = b; view = {name:"home"}; render(); })
+               .catch(() => { try{ localStorage.removeItem(LS+":pw"); }catch(e){} renderGate(); });
+}
+})();
+</script>
+</body>
+</html>
