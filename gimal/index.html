@@ -173,6 +173,9 @@ header{
 .opt.no{border-color:var(--bad); background:var(--bad-soft)}
 .opt.no .k{background:var(--bad); color:var(--paper); border-color:var(--bad)}
 .opt:disabled{cursor:default}
+.opt .otx{flex:1; min-width:0}
+.onote{display:block; margin-top:.35rem; font-size:.84rem; line-height:1.5; color:var(--ink-soft)}
+.opt.ok .onote, .opt.no .onote{color:var(--ink)}
 .sa{display:flex; flex-direction:column; gap:.6rem}
 .sa textarea{
   width:100%; min-height:4.5rem; resize:vertical; padding:.7rem .85rem;
@@ -436,7 +439,7 @@ function renderQuiz(){
         else if(chosen) cls = "no";
       }else if(chosen) pressed = "true";
       return `<button class="opt ${cls}" data-k="${k}" aria-pressed="${pressed}" ${r.shown?"disabled":""}>
-        <span class="k">${lab(q,k)}</span><span>${esc(o)}</span></button>`;
+        <span class="k">${lab(q,k)}</span><span class="otx">${esc(o)}${r.shown && q.oe && q.oe[k] ? `<span class="onote">${qhtml(q.oe[k])}</span>` : ""}</span></button>`;
     }).join("") + `</div>`;
     if(multi && !r.shown) body += `<div class="row" style="margin-top:.8rem"><button class="btn" id="check" ${r.chosen&&r.chosen.length?"":"disabled"}>확인</button></div>`;
   }
