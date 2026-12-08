@@ -193,6 +193,8 @@ header{
 .verdict.no .vh{color:var(--bad)}
 .verdict .ans{color:var(--ink)}
 .verdict .exp{color:var(--ink-soft); margin-top:.4rem; font-size:.88rem}
+.srcline{margin-top:.55rem; font-size:.78rem; color:var(--ink-soft); opacity:.85; word-break:break-all}
+.srcline::before{content:"📄 "; opacity:.7}
 .selfmark{display:flex; gap:.5rem; margin-top:.7rem}
 .nav{display:flex; align-items:center; gap:.6rem; margin-top:1.6rem; padding-top:1.2rem; border-top:1px solid var(--rule)}
 .nav .sp{flex:1}
@@ -455,6 +457,7 @@ function renderQuiz(){
       <div class="vh">${res===false?"오답":(res===null?"채점 보류":"정답")}</div>
       <div class="ans"><b>답</b> ${ansText}</div>
       ${q.e?`<div class="exp">${qhtml(q.e)}</div>`:""}
+      ${q.src?`<div class="srcline">강의자료 ${esc(q.src)}</div>`:""}
       ${short?`<div class="selfmark">
           <button class="btn ghost" id="mk-ok">맞혔다</button>
           <button class="btn ghost" id="mk-no">틀렸다</button>
@@ -566,6 +569,7 @@ function renderDone(){
     return `<div class="ritem">
       <div class="rq">${qhtml(q.q)}</div>
       <div class="ra"><b>답</b> ${ansText}${q.e?" · "+qhtml(q.e):""}</div>
+      ${q.src?`<div class="srcline">강의자료 ${esc(q.src)}</div>`:""}
     </div>`;
   }).join("");
   const wrongIds = r.items.filter((it,i) => r.results[i] === false).map(it => it.id);
